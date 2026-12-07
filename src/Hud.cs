@@ -87,7 +87,7 @@ namespace TypeOut
         }
 
         /// <summary>Sets what the pill says. Returns true if it should be on screen.</summary>
-        public bool Fill(Phase p, double ratio, int countdown)
+        public bool Fill(Phase p, double ratio, int countdown, int wpm)
         {
             int pct = (int)Math.Floor(ratio * 100);
             bar.Set(ratio, p == Phase.Paused);
@@ -100,22 +100,29 @@ namespace TypeOut
                 else mark.Content = Theme.Caret(14);
                 if (p == Phase.Paused) keys.Content = Hint("resume", "Ctrl", "Alt", "V");
                 else if (p == Phase.Done) keys.Content = null;
-                else keys.Content = Hint(p == Phase.Typing ? "pause" : "cancel", "Esc");
+                else if (p == Phase.Typing)
+                {
+                    var both = new StackPanel { Orientation = Orientation.Horizontal };
+                    both.Children.Add(Hint("speed", "Ctrl", "Alt", Theme.G(0x2191) + Theme.G(0x2193)));
+                    both.Children.Add(Hint("pause", "Esc"));
+                    keys.Content = both;
+                }
+                else keys.Content = Hint("cancel", "Esc");
             }
             switch (p)
             {
                 case Phase.Waiting: text.Text = "Click where the text should go"; return true;
                 case Phase.Countdown: text.Text = countdown > 0 ? "Starting in " + countdown : "Getting ready"; return true;
-                case Phase.Typing: text.Text = "Typing  " + pct + "%"; return true;
+                case Phase.Typing: text.Text = "Typing  " + pct + "%  ·  " + wpm + " wpm"; return true;
                 case Phase.Paused: text.Text = "Paused  " + pct + "%"; return true;
                 case Phase.Done: text.Text = "Done"; return true;
                 default: return false;
             }
         }
 
-        public void Show(Phase p, double ratio, int countdown, string message)
+        public void Show(Phase p, double ratio, int countdown, int wpm)
         {
-            bool on = Fill(p, ratio, countdown);
+            bool on = Fill(p, ratio, countdown, wpm);
             hideLater.Stop();
             if (!on) { FadeOut(); return; }
             FadeIn();

@@ -12,7 +12,7 @@ namespace TypeOut
 {
     internal sealed class MainWindow : Window
     {
-        const int HK_MAIN = 0x5101, HK_ESC = 0x5102;
+        const int HK_MAIN = 0x5101, HK_ESC = 0x5102, HK_FASTER = 0x5103, HK_SLOWER = 0x5104;
         const double W = 500;
         static readonly int[] Presets = { 40, 70, 120, 250 };
         static readonly string[] PresetNames = { "Slow", "Steady", "Quick", "Rapid" };
@@ -35,7 +35,7 @@ namespace TypeOut
         Phase phase = Phase.Idle;
         int position, countdown;
         string message, target;
-        bool hotkeyOk = true, escOn, previewing;
+        bool hotkeyOk = true, escOn, speedOn, previewing;
         IntPtr hwnd;
         readonly Stopwatch typingClock = new Stopwatch();
         int typedFrom;
@@ -412,6 +412,15 @@ namespace TypeOut
         void OnHotkey(int id)
         {
             if (id == HK_ESC) { engine.Stop(null); return; }
+            if (id == HK_FASTER || id == HK_SLOWER)
+            {
+                // change speed while typing, without TypeOut coming to the front (which would pause it)
+                Native.MaskAltRelease();
+                int step = settings.Wpm < 100 ? 10 : 20;
+                SetSpeed(settings.Wpm + (id == HK_FASTER ? step : -step), true);
+                RenderProgress();
+                return;
+            }
             Native.MaskAltRelease();
             if (engine.Running) { engine.Stop(null); return; }
             if (box.Text.Length == 0)
@@ -439,6 +448,13 @@ namespace TypeOut
             if (hwnd == IntPtr.Zero) return;
             if (on && !escOn) escOn = Native.RegisterHotKey(hwnd, HK_ESC, Native.MOD_NOREPEAT, Native.VK_ESCAPE);
             else if (!on && escOn) { Native.UnregisterHotKey(hwnd, HK_ESC); escOn = false; }
+            uint ca = Native.MOD_CONTROL | Native.MOD_ALT;
+            if (on && !speedOn)
+            {
+                speedOn = Native.RegisterHotKey(hwnd, HK_FASTER, ca, 0x26);
+                speedOn |= Native.RegisterHotKey(hwnd, HK_SLOWER, ca, 0x28);
+            }
+            else if (!on && speedOn) { Native.UnregisterHotKey(hwnd, HK_FASTER); Native.UnregisterHotKey(hwnd, HK_SLOWER); speedOn = false; }
         }
 
         void OnEngine(Phase p, string msg, int secs, string title)
@@ -486,7 +502,7 @@ namespace TypeOut
                     break;
                 case Phase.Typing:
                     t = "Typing";
-                    sub = "Into " + Short(target) + ".";
+                    sub = "Into " + Short(target) + ". Ctrl+Alt+Up / Down changes the speed.";
                     label = "Pause"; icon = 0xE769; keys = new[] { "Esc" }; dotColor = Theme.Accent;
                     break;
                 case Phase.Paused:
@@ -537,7 +553,7 @@ namespace TypeOut
             bool show = tokens.Length > 0 && (position > 0 || phase == Phase.Typing);
             percent.Text = show ? (int)Math.Floor(r * 100) + "%" : "";
             if (phase == Phase.Paused) statusTitle.Text = "Paused at " + (int)Math.Floor(r * 100) + "%";
-            if (!previewing) hud.Show(phase, r, countdown, message);
+            if (!previewing) hud.Show(phase, r, countdown, settings.Wpm);
         }
 
         static string Short(string title)
@@ -576,6 +592,7 @@ namespace TypeOut
             {
                 Native.UnregisterHotKey(hwnd, HK_MAIN);
                 if (escOn) Native.UnregisterHotKey(hwnd, HK_ESC);
+                if (speedOn) { Native.UnregisterHotKey(hwnd, HK_FASTER); Native.UnregisterHotKey(hwnd, HK_SLOWER); }
             }
             Program.Save(settings);
             hud.Close();

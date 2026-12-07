@@ -242,7 +242,7 @@ namespace TypeOut
 
         static void HudShot(Hud hud, string file, Phase p, double ratio, int secs)
         {
-            hud.Fill(p, ratio, secs);
+            hud.Fill(p, ratio, secs, 120);
             Save(hud.Root, file, double.PositiveInfinity, null);
         }
 

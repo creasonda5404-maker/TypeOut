@@ -11,7 +11,8 @@ HOW TO USE
 
 SPEED
   The slider goes from 10 to 500 words per minute; the buttons jump to 40 / 70 / 120 / 250.
-  You can change the speed while it is typing.
+  While it types, press Ctrl+Alt+Up (faster) or Ctrl+Alt+Down (slower). It keeps typing:
+  clicking TypeOut itself would pause it, because TypeOut would then be the window in front.
 
 GOOD TO KNOW
   - Plain text only: bold, italics, fonts and headings do not come along. Line breaks, tabs, accents,

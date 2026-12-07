@@ -1,0 +1,29 @@
+TypeOut types text for you, key by key, into whatever window has your cursor:
+Google Docs, Word, email, a chat box, a form that blocks pasting, a remote desktop, anything.
+
+HOW TO USE
+  1. Paste your text into TypeOut (or just copy it: if TypeOut's box is empty, the shortcut types your clipboard).
+  2. Click where the text should go, so the blinking cursor is there.
+  3. Press Ctrl+Alt+V.
+     - Esc or Ctrl+Alt+V pauses. Click back where it stopped and press Ctrl+Alt+V to go on.
+     - Or press "Start typing" in TypeOut, then click into your document: it starts a moment later.
+  A small pill above the taskbar shows the progress. It never takes focus.
+
+SPEED
+  The slider goes from 10 to 500 words per minute; the buttons jump to 40 / 70 / 120 / 250.
+  You can change the speed while it is typing.
+
+GOOD TO KNOW
+  - Plain text only: bold, italics, fonts and headings do not come along. Line breaks, tabs, accents,
+    curly quotes, dashes and emoji do.
+  - "Pause if I switch windows" (on by default) stops it the moment another window comes to the front,
+    so it never types into the wrong place.
+  - If you hold Ctrl, Alt or Shift while it types, it waits until you let go.
+  - Google Docs changes some things as you type (numbered lists, "--" to a dash, (c) to a symbol).
+    If your text has numbered lists, turn off Tools > Preferences > "Automatically detect lists" first.
+  - An app running as administrator only accepts typing from an app that also runs as administrator.
+
+ON ANOTHER PC OR LAPTOP
+  Copy TypeOut.exe there and double-click it. Nothing to install (needs Windows 10 or 11).
+  If Windows says "Windows protected your PC", click "More info" then "Run anyway" (the app is not signed).
+  Settings are kept in %APPDATA%\TypeOut.
